@@ -100,6 +100,14 @@ ${h2('A good next read')}<p style="margin:0 0 16px"><b style="color:#F4F5FF">${e
 </div></div>`;
 }
 
+// Open the Worker's address in a browser to see this. It names missing settings, never their values.
+function status(env) {
+  const missing = ['BREVO_API_KEY', 'BREVO_LIST_ID', 'DOI_TEMPLATE_ID', 'SENDER_EMAIL', 'OWNER_EMAIL', 'ALLOWED_ORIGINS']
+    .filter(k => !env[k] || env[k] === '0');
+  return new Response('DadCyberTips forms: running.\n' + (missing.length ? 'Still to set up: ' + missing.join(', ') : 'All settings are filled in.'),
+    { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Robots-Tag': 'noindex' } });
+}
+
 const HANDLERS = { signup, contact, results };
 
 export default {
@@ -109,6 +117,7 @@ export default {
     const headers = allowed ? { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'POST', Vary: 'Origin' } : {};
     const reply = (status, message) => new Response(message, { status, headers });
 
+    if (request.method === 'GET' && !origin) return status(env);
     if (!allowed) return reply(403, 'Not allowed');
     if (request.method === 'OPTIONS') return reply(204, null);
     if (request.method !== 'POST') return reply(405, 'POST only');
