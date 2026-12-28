@@ -1,25 +1,23 @@
-
 name = "workers"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = true       # keeps the workers.dev address switched on
- 
+
 [observability]
 enabled = true           # shows errors in the Worker's logs
- 
+
 [vars]
-BREVO_LIST_ID = "3"      # change to your list number
-DOI_TEMPLATE_ID = "1"    # change to your template number
+BREVO_LIST_ID = "3"      # Website tips
+DOI_TEMPLATE_ID = "1"    # Confirmation email
 SENDER_EMAIL = "info@dadcybertips.com"
 OWNER_EMAIL = "info@dadcybertips.com"
 ALLOWED_ORIGINS = "https://dadcybertips.com,https://www.dadcybertips.com"
- 
+
 # 5 tries a minute per visitor and per email address
 [[ratelimits]]
 name = "LIMITER"
 namespace_id = "1001"
- 
+
   [ratelimits.simple]
   limit = 5
   period = 60
- 
