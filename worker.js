@@ -77,12 +77,13 @@ async function results(d, env) {
   if (!isEmail(d.email) || !ADULT_GROUPS.includes(d.group) || Object.values(n).includes(null) || !Object.hasOwn(TIPS, d.blind_spot) || !Object.hasOwn(BOOKS, d.book)) return false;
   await brevo(env, 'smtp/email', {
     sender: { name: 'Gavin at DadCyberTips', email: env.SENDER_EMAIL }, to: [{ email: d.email }],
-    subject: 'Your scam game results', htmlContent: resultsEmail(n, TIPS[d.blind_spot], BOOKS[d.book]),
+    subject: 'Your scam game results', htmlContent: resultsEmail(n, TIPS[d.blind_spot], BOOKS[d.book], d.book),
   });
   return true;
 }
 
-function resultsEmail(n, tip, [title, link, about]) {
+// cover is the file name in the website's images/email folder
+function resultsEmail(n, tip, [title, link, about], cover) {
   const row = (label, value) => `<tr><td style="border-bottom:1px solid #3A2F6B">${label}</td><td align="right" style="border-bottom:1px solid #3A2F6B"><b>${value}</b></td></tr>`;
   const h2 = t => `<h2 style="color:#F4F5FF;font-size:20px;margin:28px 0 8px">${t}</h2>`;
   return `<div style="background:#07060F;padding:28px 16px;font-family:Arial,sans-serif;color:#D3D5E8;font-size:17px;line-height:1.55"><div style="max-width:560px;margin:0 auto">
@@ -92,7 +93,8 @@ function resultsEmail(n, tip, [title, link, about]) {
 <table role="presentation" width="100%" cellpadding="10" style="border-collapse:collapse;color:#D3D5E8;font-size:17px">
 ${row('Right calls', `${n.right} of 12`)}${row('Scams caught', `${n.scams} of 6`)}${row('Real messages trusted', `${n.real} of 6`)}${row('Red flags spotted', `${n.found} of ${n.total}`)}</table>
 ${h2('What to watch for')}<p style="margin:0 0 20px">${esc(tip)}</p>
-${h2('A good next read')}<p style="margin:0 0 16px"><b style="color:#F4F5FF">${esc(title)}</b><br>${esc(about)}</p>
+${h2('A good next read')}<p style="margin:0 0 16px"><a href="${link}"><img src="https://dadcybertips.com/images/email/${cover}.jpg" width="200" alt="Cover of ${esc(title)}" style="border:0;display:block;height:auto;max-width:100%"></a></p>
+<p style="margin:0 0 16px"><b style="color:#F4F5FF">${esc(title)}</b><br>${esc(about)}</p>
 <p style="margin:0 0 28px"><a href="${link}" style="background:#FF3FD2;color:#07060F;display:inline-block;font-weight:bold;padding:12px 20px;text-decoration:none">See the book</a></p>
 <p style="margin:0 0 20px">Know someone who should try it? Send them to <a href="https://dadcybertips.com/phish.html" style="color:#2BE4FF">dadcybertips.com/phish.html</a>.</p>
 <p style="margin:0 0 20px">Gavin</p>
